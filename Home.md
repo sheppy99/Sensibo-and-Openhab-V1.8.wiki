@@ -30,8 +30,6 @@ Create a rules file named something meaningful, I used Heatpumps.rules, and insi
 
 The first rule sends the commands to the API in response to changes in a virtual heatpump switch set in the items file, it also disables the second rule for 15 seconds so commands can't get overwritten by out of date status updates.
 
-The second one queries the API for AC Status and Temperature Measurements and updates the Virtual switch in case the phone app has been used to change the AC Status. It also provides the POD temperature measurement and sends an email when the batteries drop below the level set at the top of the rules file. (This assumes you have the mail binding installed and configured. If you don't need this comment it out by adding // before the sendMail line.)
-
 The third rule resets a variable once a day so only one battery status email is sent per day.
 
 The "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response
@@ -43,6 +41,9 @@ The "try" "catch(Throwable t) is to replace a 50 line stack dump with something 
     var Boolean Heatpump1Stable = true
     var Number ReplaceBatteryLevel = 2800 // level to send new battery email
     var Timer PauseHeatpump1Updates = null
+
+
+
     rule "Send Command to Sensibo from Heatpump Switch"
     when Item Heatpump1 changed then
     	if (Heatpump1.state == ON && Heatpump1Stable)
@@ -60,32 +61,37 @@ The "try" "catch(Throwable t) is to replace a 50 line stack dump with something 
     	Heatpump1Stable = true
     	]}	
     end
-rule "Update Heatpump Sensibo Status"
-when Time cron "50 * * * * ?"
-then
-if (Heatpump1Stable)
-try {
-var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&limit=1&fields=acState"', 5000)
-	var String Heatpump1On = (transform("JSONPATH", "$.result..on", Heatpump1Status))
-	if (Heatpump1On == "[true]" && Heatpump1Stable)
-{	postUpdate(Heatpump1, ON)	}	
-	if (Heatpump1On == "[false]" && Heatpump1Stable)
-{	postUpdate(Heatpump1, OFF)	}	
-	var Heatpump1Measurements = executeCommandLine('curl -sSH "Accept: application/json" "https://home.sensibo.com/api/v2/pods/<MYPODID>/measurements?apiKey=<MYAPIKEY>&fields=batteryVoltage,temperature,humidity"', 5000)
-	var String Heatpump1TemperatureTransform = (transform("JSONPATH", "$.result..temperature", Heatpump1Measurements))
-	var String Heatpump1TransformString = (Heatpump1TemperatureTransform.replace('[', '').replace(']', ''))
-	val Number Heatpump1TemperatureValue = new Double(Heatpump1TransformString)
-	var String Heatpump1BatteryTransform = (transform("JSONPATH", "$.result..batteryVoltage", Heatpump1Measurements))
-	var String Heatpump1BatteryTransformString = (Heatpump1BatteryTransform.replace('[', '').replace(']', ''))
-	val Number Heatpump1Battery = new Double(Heatpump1BatteryTransformString)
-//	logInfo("Testing", "Heatpump1 Battery Voltage is " +Heatpump1Battery)
-	postUpdate(Heatpump1SensiboTemperature, Heatpump1TemperatureValue)
-if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
-    	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is "     +Heatpump1Battery)
+
+This second rule queries the API for AC Status and Temperature Measurements and updates the Virtual switch in case the phone app has been used to change the AC Status. It also provides the POD temperature measurement and sends an email when the batteries drop below the level set at the top of the rules file. (This assumes you have the mail binding installed and configured. If you don't need this comment it out by adding // before the sendMail line.)
+
+    rule "Update Heatpump Sensibo Status"
+    when Time cron "50 * * * * ?"
+    then
+    if (Heatpump1Stable)
+    try {
+    var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json"     "https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&limit=1&fields=acState"', 5000)
+    	var String Heatpump1On = (transform("JSONPATH", "$.result..on", Heatpump1Status))
+    	if (Heatpump1On == "[true]" && Heatpump1Stable)
+    {	postUpdate(Heatpump1, ON)	}	
+    	if (Heatpump1On == "[false]" && Heatpump1Stable)
+    {	postUpdate(Heatpump1, OFF)	}	
+    	var Heatpump1Measurements = executeCommandLine('curl -sSH "Accept: application/json"     "https://home.sensibo.com/api/v2/pods/<MYPODID>/measurements?apiKey=<MYAPIKEY>&fields=batteryVoltage,temperature,humidity"', 5000)
+    	var String Heatpump1TemperatureTransform = (transform("JSONPATH", "$.result..temperature", Heatpump1Measurements))
+    	var String Heatpump1TransformString = (Heatpump1TemperatureTransform.replace('[', '').replace(']', ''))
+    	val Number Heatpump1TemperatureValue = new Double(Heatpump1TransformString)
+    	var String Heatpump1BatteryTransform = (transform("JSONPATH", "$.result..batteryVoltage", Heatpump1Measurements))
+    	var String Heatpump1BatteryTransformString = (Heatpump1BatteryTransform.replace('[', '').replace(']', ''))
+    	val Number Heatpump1Battery = new Double(Heatpump1BatteryTransformString)
+    //	logInfo("Testing", "Heatpump1 Battery Voltage is " +Heatpump1Battery)
+    	postUpdate(Heatpump1SensiboTemperature, Heatpump1TemperatureValue)
+    if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
+    	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is "         +Heatpump1Battery)
     		BatteryEmailNotSent = false	}
     } catch(Throwable t) {
     	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
     end
+
+
 
     rule "reset dead battery email"
     when Time cron "0 0 6 * * ?" then
