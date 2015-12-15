@@ -28,9 +28,7 @@ At the time of writing the HTTP binding in Openhab doesn't support HTTPS which S
 
 Create a rules file named something meaningful, I used Heatpumps.rules, and inside it you need to create 3 rules.
 
-The first rule sends the commands to the API in response to changes in a virtual heatpump switch set in the items file, it also disables the second rule for 15 seconds so commands can't get overwritten by out of date status updates.
 
-The third rule resets a variable once a day so only one battery status email is sent per day.
 
 The "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response
 
@@ -42,7 +40,7 @@ The "try" "catch(Throwable t) is to replace a 50 line stack dump with something 
     var Number ReplaceBatteryLevel = 2800 // level to send new battery email
     var Timer PauseHeatpump1Updates = null
 
-
+This first rule sends the commands to the API in response to changes in a virtual heatpump switch set in the items file, it also disables the second rule for 15 seconds so commands can't get overwritten by out of date status updates.
 
     rule "Send Command to Sensibo from Heatpump Switch"
     when Item Heatpump1 changed then
@@ -91,7 +89,7 @@ This second rule queries the API for AC Status and Temperature Measurements and 
     	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
     end
 
-
+The third rule resets a variable once a day so only one battery status email is sent per day.
 
     rule "reset dead battery email"
     when Time cron "0 0 6 * * ?" then
