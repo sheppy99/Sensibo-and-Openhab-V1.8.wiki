@@ -2,7 +2,7 @@ Welcome to the Sensibo-and-Openhab-V1.8 wiki!
 
 These instructions are working on Nightly Openhab 1.8 from late November and Wheezy Raspbian, please let me know if they work on other versions and I will update this Wiki,
 
-To get Openhab V1.8 to control Sensibo carry out the following steps.
+To get Openhab V1.8 to control Sensibo via the Sensibo API carry out the following steps.
 
 First of all obtain an API Key from Sensibo, this is referred to as <APIKEY> in the examples. Once you have your key you need to get the ID's of your POD's. To do this from a web browser, enter the following into the address bar
 
@@ -10,28 +10,23 @@ https://home.sensibo.com/api/v2/users/me/pods?apiKey=<APIKEY>
 
 This should give you a reply similar to this
 
-{"status": "success", "result": [{"id": "FIRSTPOD"}, {"id": "SECONDPOD"}, {"id": "THIRDPOD"}]}
+{"status": "success", "result": [{"id": "FIRST_POD_ID"}, {"id": "SECOND_POD_ID"}, {"id": "THIRD_POD_ID"}]}
 
-Make a note of these as you will need to add one of them instead of <MYPODID> in the rules file, you also will need to add the API Key instead of <MYAPIKEY>
+Make a note of these as you will need to add one of them instead of <MYPODID> in the rules file, you also will need to add your API Key instead of <MYAPIKEY>
 
-In your items file, default.items in my case, you need to add an item similar to this
+In your items file, default.items in my case, you need to add items similar to this
 
-Switch Heatpump1
-Number Heatpump1SensiboTemperature
+    Switch Heatpump1
+    Number Heatpump1SensiboTemperature
 
 In your sitemap, default.sitemap in my case, you need to add entries similar to this
 
-Switch item=Heatpump1 label="Heatpump1 Cooling"
-Text item=Heatpump1SensiboTemperature label="Sensibo1 Temperature [%.1f C]" icon="temperature"
+    Switch item=Heatpump1 label="Heatpump1 Cooling"
+    Text item=Heatpump1SensiboTemperature label="Sensibo1 Temperature [%.1f C]" icon="temperature"
 
 At the time of writing the HTTP binding in Openhab doesn't support HTTPS which Sensibo requires to all commands have to be sent and received from the command line using Curl, so everything works via a rule.
 
 Create a rules file named something meaningful, I used Heatpumps.rules, and inside it you need to create 3 rules.
-
-
-
-The "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response
-
 
     import org.openhab.core.library.types.*
     import org.openhab.model.script.actions.*
@@ -96,3 +91,5 @@ The third rule resets a variable once a day so only one battery status email is 
     when Time cron "0 0 6 * * ?" then
     {	BatteryEmailNotSent = true	}
     end
+
+and finally the "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response.
