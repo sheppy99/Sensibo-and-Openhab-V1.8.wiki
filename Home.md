@@ -45,11 +45,11 @@ This first rule sends the commands to the API in response to changes in a virtua
     rule "Send Command to Sensibo from Heatpump Switch"
     when Item Heatpump1 changed then
     if (Heatpump1.state == ON && Heatpump1Stable)
-    {    Heatpump1Stable = false
+    {   Heatpump1Stable = false
 	    logInfo("Heatpumps", "Heatpump1 on Switch Rule Ran")
 	    executeCommandLine('curl@@-H@@Content-Type: application/x-www-form-urlencoded@@-X@@POST@@-d@@{"acState":    {"on":true,"mode":"cool","fanLevel":"auto","targetTemperature":19}}@@https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&fields=acState', 5000)
-    	    PauseHeatpump1Updates = createTimer(now.plusSeconds(15))[|
-    	    Heatpump1Stable = true
+    	PauseHeatpump1Updates = createTimer(now.plusSeconds(15))[|
+    	Heatpump1Stable = true
     	]}
     	
     if (Heatpump1.state == OFF && Heatpump1Stable)
@@ -58,7 +58,7 @@ This first rule sends the commands to the API in response to changes in a virtua
     	executeCommandLine('curl@@-H@@Content-Type: application/x-www-form-urlencoded@@-X@@POST@@-d@@{"acState":{"on":false,"mode":"cool","fanLevel":"auto","targetTemperature":19}}@@https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&fields=acState', 5000)
     	PauseHeatpump1Updates = createTimer(now.plusSeconds(15))[|
     	Heatpump1Stable = true
-    	]}	
+    	]}
     end
 
 This second rule queries the API for AC Status and Temperature Measurements and updates the Virtual switch in case the phone app has been used to change the AC Status. It also provides the POD temperature measurement and sends an email when the batteries drop below the level set at the top of the rules file. (This assumes you have the mail binding installed and configured. If you don't need this comment it out by adding // before the sendMail line.)
