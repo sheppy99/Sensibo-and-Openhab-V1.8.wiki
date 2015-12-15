@@ -36,6 +36,7 @@ The third rule resets a variable once a day so only one battery status email is 
 
 The "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response
 
+
 import org.openhab.core.library.types.*
 import org.openhab.model.script.actions.*
 var Boolean BatteryEmailNotSent = true
@@ -74,7 +75,6 @@ var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "
 	var String Heatpump1TemperatureTransform = (transform("JSONPATH", "$.result..temperature", Heatpump1Measurements))
 	var String Heatpump1TransformString = (Heatpump1TemperatureTransform.replace('[', '').replace(']', ''))
 	val Number Heatpump1TemperatureValue = new Double(Heatpump1TransformString)
-	
 	var String Heatpump1BatteryTransform = (transform("JSONPATH", "$.result..batteryVoltage", Heatpump1Measurements))
 	var String Heatpump1BatteryTransformString = (Heatpump1BatteryTransform.replace('[', '').replace(']', ''))
 	val Number Heatpump1Battery = new Double(Heatpump1BatteryTransformString)
@@ -83,14 +83,10 @@ var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "
 if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
 	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is " +Heatpump1Battery)
 		BatteryEmailNotSent = false	}
-
 } catch(Throwable t) {
-
 	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
 end
-
 rule "reset dead battery email"
 when Time cron "0 0 6 * * ?" then
 {	BatteryEmailNotSent = true	}
 end
-
