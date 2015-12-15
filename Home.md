@@ -37,16 +37,16 @@ The third rule resets a variable once a day so only one battery status email is 
 The "try" "catch(Throwable t) is to replace a 50 line stack dump with something sensible whenever the Sensibo servers don't give the expected response
 
 
-import org.openhab.core.library.types.*
-import org.openhab.model.script.actions.*
-var Boolean BatteryEmailNotSent = true
-var Boolean Heatpump1Stable = true
-var Number ReplaceBatteryLevel = 2800 // level to send new battery email
-var Timer PauseHeatpump1Updates = null
-rule "Send Command to Sensibo from Heatpump Switch"
-when Item Heatpump1 changed then
-	if (Heatpump1.state == ON && Heatpump1Stable)
-{	Heatpump1Stable = false
+    import org.openhab.core.library.types.*
+    import org.openhab.model.script.actions.*
+    var Boolean BatteryEmailNotSent = true
+    var Boolean Heatpump1Stable = true
+    var Number ReplaceBatteryLevel = 2800 // level to send new battery email
+    var Timer PauseHeatpump1Updates = null
+    rule "Send Command to Sensibo from Heatpump Switch"
+    when Item Heatpump1 changed then
+    	if (Heatpump1.state == ON && Heatpump1Stable)
+    {	Heatpump1Stable = false
 	logInfo("Heatpumps", "Heatpump1 on Switch Rule Ran")
 	executeCommandLine('curl@@-H@@Content-Type: application/x-www-form-urlencoded@@-X@@POST@@-d@@{"acState":{"on":true,"mode":"cool","fanLevel":"auto","targetTemperature":19}}@@https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&fields=acState', 5000)
 	PauseHeatpump1Updates = createTimer(now.plusSeconds(15))[|
