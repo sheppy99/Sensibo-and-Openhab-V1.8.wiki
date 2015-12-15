@@ -46,9 +46,9 @@ The "try" "catch(Throwable t) is to replace a 50 line stack dump with something 
     rule "Send Command to Sensibo from Heatpump Switch"
     when Item Heatpump1 changed then
     	if (Heatpump1.state == ON && Heatpump1Stable)
-    {	Heatpump1Stable = false
-	logInfo("Heatpumps", "Heatpump1 on Switch Rule Ran")
-	executeCommandLine('curl@@-H@@Content-Type: application/x-www-form-urlencoded@@-X@@POST@@-d@@{"acState":{"on":true,"mode":"cool","fanLevel":"auto","targetTemperature":19}}@@https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&fields=acState', 5000)
+      {	Heatpump1Stable = false
+	        logInfo("Heatpumps", "Heatpump1 on Switch Rule Ran")
+	        executeCommandLine('curl@@-H@@Content-Type: application/x-www-form-urlencoded@@-X@@POST@@-d@@{"acState":{"on":true,"mode":"cool","fanLevel":"auto","targetTemperature":19}}@@https://home.sensibo.com/api/v2/pods/<MYPODID>/acStates?apiKey=<MYAPIKEY>&fields=acState', 5000)
 	PauseHeatpump1Updates = createTimer(now.plusSeconds(15))[|
 	Heatpump1Stable = true
 	]}	
@@ -81,12 +81,13 @@ var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "
 //	logInfo("Testing", "Heatpump1 Battery Voltage is " +Heatpump1Battery)
 	postUpdate(Heatpump1SensiboTemperature, Heatpump1TemperatureValue)
 if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
-	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is " +Heatpump1Battery)
-		BatteryEmailNotSent = false	}
-} catch(Throwable t) {
-	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
-end
-rule "reset dead battery email"
-when Time cron "0 0 6 * * ?" then
-{	BatteryEmailNotSent = true	}
-end
+    	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is "     +Heatpump1Battery)
+    		BatteryEmailNotSent = false	}
+    } catch(Throwable t) {
+    	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
+    end
+
+    rule "reset dead battery email"
+    when Time cron "0 0 6 * * ?" then
+    {	BatteryEmailNotSent = true	}
+    end
