@@ -84,7 +84,7 @@ This second rule queries the API for AC Status and Temperature Measurements and 
     //	logInfo("Testing", "Heatpump1 Battery Voltage is " +Heatpump1Battery)
     	postUpdate(Heatpump1SensiboTemperature, Heatpump1TemperatureValue)
     if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
-    	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is "         +Heatpump1Battery)
+        {	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is "         +Heatpump1Battery)
     		BatteryEmailNotSent = false	}
     } catch(Throwable t) {
     	logError("Heatpumps Status", "Weird stuff happened: {}", t)}
