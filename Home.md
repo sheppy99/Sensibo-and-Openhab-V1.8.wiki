@@ -42,7 +42,6 @@ var Boolean BatteryEmailNotSent = true
 var Boolean Heatpump1Stable = true
 var Number ReplaceBatteryLevel = 2800 // level to send new battery email
 var Timer PauseHeatpump1Updates = null
-
 rule "Send Command to Sensibo from Heatpump Switch"
 when Item Heatpump1 changed then
 	if (Heatpump1.state == ON && Heatpump1Stable)
@@ -60,7 +59,6 @@ if (Heatpump1.state == OFF && Heatpump1Stable)
 	Heatpump1Stable = true
 	]}	
 end
-
 rule "Update Heatpump Sensibo Status"
 when Time cron "50 * * * * ?"
 then
@@ -72,7 +70,6 @@ var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "
 {	postUpdate(Heatpump1, ON)	}	
 	if (Heatpump1On == "[false]" && Heatpump1Stable)
 {	postUpdate(Heatpump1, OFF)	}	
-	
 	var Heatpump1Measurements = executeCommandLine('curl -sSH "Accept: application/json" "https://home.sensibo.com/api/v2/pods/<MYPODID>/measurements?apiKey=<MYAPIKEY>&fields=batteryVoltage,temperature,humidity"', 5000)
 	var String Heatpump1TemperatureTransform = (transform("JSONPATH", "$.result..temperature", Heatpump1Measurements))
 	var String Heatpump1TransformString = (Heatpump1TemperatureTransform.replace('[', '').replace(']', ''))
@@ -82,10 +79,8 @@ var Heatpump1Status = executeCommandLine('curl -sSH "Accept: application/json" "
 	var String Heatpump1BatteryTransformString = (Heatpump1BatteryTransform.replace('[', '').replace(']', ''))
 	val Number Heatpump1Battery = new Double(Heatpump1BatteryTransformString)
 //	logInfo("Testing", "Heatpump1 Battery Voltage is " +Heatpump1Battery)
-		
 	postUpdate(Heatpump1SensiboTemperature, Heatpump1TemperatureValue)
-
-	if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
+if	(Heatpump1Battery < ReplaceBatteryLevel && BatteryEmailNotSent)
 	{	sendMail ("<MYEMAILADDRESS>", "Heatpump1 Heatpump", "Heatpump1 batteries are low! Their voltage is " +Heatpump1Battery)
 		BatteryEmailNotSent = false	}
 
