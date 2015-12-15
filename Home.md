@@ -1,6 +1,6 @@
 Welcome to the Sensibo-and-Openhab-V1.8 wiki!
 
-These instructions are working on Nightly Openhab 1.8 from late November and Wheezy Raspbian, please let me know if they work on other versions and I will update this Wiki,
+These instructions are working on Nightly Openhab 1.8 from late November and Wheezy Raspbian, please let me know if they work on other versions, or if you have a more elegant way of doing this.
 
 To get Openhab V1.8 to control Sensibo via the Sensibo API carry out the following steps.
 
@@ -10,7 +10,7 @@ https://home.sensibo.com/api/v2/users/me/pods?apiKey=<APIKEY>
 
 This should give you a reply similar to this
 
-{"status": "success", "result": [{"id": "FIRST_POD_ID"}, {"id": "SECOND_POD_ID"}, {"id": "THIRD_POD_ID"}]}
+    {"status": "success", "result": [{"id": "FIRST_POD_ID"}, {"id": "SECOND_POD_ID"}, {"id": "THIRD_POD_ID"}]}
 
 Make a note of these as you will need to add one of them instead of <MYPODID> in the rules file, you also will need to add your API Key instead of <MYAPIKEY>
 
